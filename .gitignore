@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+*.dll
+*.so
+*.dylib
+*.o
+*.exe
+.hypothesis/

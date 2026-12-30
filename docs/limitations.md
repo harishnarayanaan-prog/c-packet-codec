@@ -3,7 +3,11 @@
 ## 1. Host-Only Verification
 - All builds and tests ran on a **Windows x86_64 host** using `gcc (MinGW-W64) 16.1.0` and Python `ctypes`.
 - **Not hardware-verified**: No target-MCU execution, no real-time ISR latency measurement, and no target-MCU flash/RAM measurements were performed. Object sizes reported by `build.py` are **host build, indicative only**.
-- **Sanitizers**: `gcc (MinGW-W64)` on this Windows host does not ship `libubsan` or `libasan` (`-fsanitize=undefined` and `-fsanitize=address` failed at link time), so sanitizers did not run.
+- **Static analyzer & sanitizers**:
+  - `gcc (MinGW-W64) 16.1.0` on Windows does not ship `libubsan` or `libasan`, but `gcc -fanalyzer` ran with 0 warnings.
+  - `ziglang==0.14.0` (`python -m ziglang cc -fsanitize=undefined`) on Windows did not complete (`AccessDenied` on default cache, timed out on workspace cache).
+  - **WSL `Ubuntu-24.04` (`gcc 13.3.0`)**: built `libcpacket.so` with `-fsanitize=address,undefined -fno-sanitize-recover=all` and ran 21 non-Hypothesis unit tests + `100,000` encode/decode packets + `1,000,000` fuzz bytes with 0 ASan/UBSan errors (`ASAN_OPTIONS=detect_leaks=0`; Hypothesis tests did not run in WSL because `hypothesis` is absent there).
+  - **Windows `VirtualAlloc` + `PAGE_NOACCESS` guard pages** (`tests/test_guard_pages.py`): ran overrun and underrun layouts in isolated subprocesses across lengths `0..1024`, truncated inputs, TLV/frag/ring/Q15, `100,000` cross-check packets, and `1,000,000` fuzz bytes with 0 access violations. **Alignment caveat**: catches out-of-bounds reads/writes beyond the end or before the start at byte granularity only for the exact buffer layouts tested.
 
 ## 2. Endianness & Concurrency Assumptions
 - Wire fields are explicitly big-endian via byte-shift helpers; host endianness does not affect wire compatibility.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 from enum import IntEnum
 from pathlib import Path
 
@@ -163,7 +164,8 @@ class PktSched(ctypes.Structure):
 
 
 def load_lib() -> ctypes.CDLL:
-    lib_path: Path = build_shared()
+    override = os.environ.get("CPACKET_LIB_PATH")
+    lib_path: Path = Path(override) if override else build_shared()
     lib = ctypes.CDLL(str(lib_path))
 
     u8p = ctypes.POINTER(ctypes.c_uint8)
